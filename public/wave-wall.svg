@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- The wave wall: one non-tiling scene, Hokusai energy — a great crest
+       rising from the left with claw foam, a counter-swell on the right,
+       distant rollers behind. Drawn as linework over transparent ground so
+       the ink and the blue pools show through from the CSS layers below. -->
+  <defs>
+    <linearGradient id="mass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0e2246" stop-opacity=".72"/>
+      <stop offset="1" stop-color="#060d1c" stop-opacity=".92"/>
+    </linearGradient>
+    <linearGradient id="swell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1d3c" stop-opacity=".65"/>
+      <stop offset="1" stop-color="#060d1c" stop-opacity=".85"/>
+    </linearGradient>
+  </defs>
+
+  <!-- distant rollers, upper right -->
+  <g fill="none" stroke="#7fd4ff" stroke-opacity=".09" stroke-width="2">
+    <path d="M880 180 q120 -58 240 0 t240 0"/>
+    <path d="M940 224 q110 -48 220 0 t220 0"/>
+    <path d="M1020 268 q100 -42 200 0 t200 0"/>
+  </g>
+
+  <!-- the great wave: mass -->
+  <path d="M-50 950 L-50 560
+           C150 520 320 470 430 380
+           C540 290 600 220 700 210
+           C820 200 885 258 852 322
+           C830 362 772 382 722 370
+           C782 402 832 462 780 522
+           C720 592 560 612 462 600
+           C700 660 1100 720 1650 762
+           L1650 950 Z"
+        fill="url(#mass)"/>
+
+  <!-- crest line -->
+  <path d="M-50 560 C150 520 320 470 430 380 C540 290 600 220 700 210 C820 200 885 258 852 322"
+        fill="none" stroke="#7fd4ff" stroke-opacity=".22" stroke-width="3"/>
+
+  <!-- the curl -->
+  <path d="M852 322 C846 268 794 238 742 254 C700 267 684 310 704 340 C720 363 756 366 774 346"
+        fill="none" stroke="#7fd4ff" stroke-opacity=".20" stroke-width="2.5"/>
+  <path d="M812 318 C806 286 774 268 744 278 C720 286 712 312 726 330"
+        fill="none" stroke="#7fd4ff" stroke-opacity=".12" stroke-width="2"/>
+
+  <!-- claw foam along the crest -->
+  <g fill="none" stroke="#a8e2ff" stroke-opacity=".16" stroke-width="2">
+    <path d="M700 210 q-10 28 -38 34 q24 6 20 32 q22 -2 30 22"/>
+    <path d="M640 232 q-9 26 -35 31 q23 7 19 30"/>
+    <path d="M560 282 q-8 26 -34 30 q22 8 18 30"/>
+    <path d="M492 330 q-8 25 -33 29 q21 8 17 29"/>
+    <path d="M430 380 q-10 24 -34 28 q20 8 16 28"/>
+  </g>
+
+  <!-- hand-drawn water lines inside the mass -->
+  <g fill="none" stroke="#2e609e" stroke-opacity=".35" stroke-width="2">
+    <path d="M-40 640 C200 600 380 560 520 540"/>
+    <path d="M-40 700 C240 660 460 630 640 620"/>
+    <path d="M-40 760 C300 730 640 700 900 700"/>
+    <path d="M200 822 C560 792 980 772 1400 782"/>
+    <path d="M520 560 C620 556 700 540 760 520"/>
+  </g>
+
+  <!-- counter-swell, lower right -->
+  <path d="M1650 600 C1430 552 1250 556 1110 630 C990 694 968 758 1042 792 C1116 824 1224 796 1266 742 C1308 700 1390 678 1650 696 Z"
+        fill="url(#swell)"/>
+  <path d="M1650 600 C1430 552 1250 556 1110 630" fill="none" stroke="#7fd4ff" stroke-opacity=".16" stroke-width="2.5"/>
+  <path d="M1620 660 C1470 630 1330 636 1230 690" fill="none" stroke="#2e609e" stroke-opacity=".38" stroke-width="2"/>
+  <g fill="none" stroke="#a8e2ff" stroke-opacity=".13" stroke-width="2">
+    <path d="M1110 630 q-8 24 -32 28 q20 8 16 28"/>
+    <path d="M1180 600 q-8 24 -32 28 q20 8 16 28"/>
+  </g>
+
+  <!-- spray off the curl -->
+  <g fill="#a8e2ff" fill-opacity=".14">
+    <circle cx="880" cy="250" r="4"/>
+    <circle cx="906" cy="224" r="3"/>
+    <circle cx="862" cy="214" r="2.5"/>
+    <circle cx="930" cy="262" r="2.5"/>
+    <circle cx="762" cy="190" r="3"/>
+    <circle cx="802" cy="170" r="2"/>
+    <circle cx="948" cy="300" r="2"/>
+  </g>
+</svg>

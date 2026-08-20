@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Shippori_Mincho } from "next/font/google";
+import { Geist, Geist_Mono, Zen_Antique } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -12,12 +12,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Display face for the wordmark, states, and eyebrows only — a Japanese
-// Mincho serif with an old-print, carved-inscription feel; body stays Geist.
-const shippori = Shippori_Mincho({
+// Display face for the wordmark, states, and eyebrows only — Zen Antique's
+// rougher, ink-brushed antique-type character; body stays Geist. The face
+// ships in a single weight, so bold styles render at 400.
+const zenAntique = Zen_Antique({
   variable: "--font-shippori",
   subsets: ["latin"],
-  weight: ["500", "700"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${shippori.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${zenAntique.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
