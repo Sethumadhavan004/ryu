@@ -42,3 +42,6 @@ next-env.d.ts
 
 # local TTS synthesis cache
 .tts-cache/
+
+# memory (STM sessions, LTM, evaluation reports) — personal runtime data
+/data/

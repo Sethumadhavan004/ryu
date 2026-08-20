@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type SessionState = "disconnected" | "connecting" | "idle" | "listening" | "thinking" | "speaking";
@@ -45,7 +46,9 @@ export default function Home() {
     playingRef.current = null;
   }, []);
 
-  const playNext = useCallback(() => {
+  // Named function expression: onended/onerror reference the function itself,
+  // which the outer const hasn't finished declaring yet.
+  const playNext = useCallback(function playNext() {
     const next = playQueueRef.current.shift();
     if (!next) {
       playingRef.current = null;
@@ -144,7 +147,11 @@ export default function Home() {
     wsRef.current?.send(JSON.stringify({ type: "end-session" }));
     wsRef.current?.close();
     processorRef.current?.disconnect();
-    void audioCtxRef.current?.close();
+    // disconnect() also runs as effect cleanup after an explicit End —
+    // closing an already-closed AudioContext throws.
+    if (audioCtxRef.current && audioCtxRef.current.state !== "closed") {
+      void audioCtxRef.current.close();
+    }
     streamRef.current?.getTracks().forEach((track) => track.stop());
     stopPlayback();
     setState("disconnected");
@@ -176,33 +183,54 @@ export default function Home() {
     wsRef.current?.send(JSON.stringify({ type: "flush" }));
   };
 
+  const disconnected = state === "disconnected" || state === "connecting";
+
   const stateLabel: Record<SessionState, string> = {
-    disconnected: "Disconnected",
-    connecting: "Connecting…",
-    idle: "Idle",
-    listening: "Listening",
-    thinking: "Thinking…",
-    speaking: "Speaking",
+    disconnected: "asleep",
+    connecting: "waking",
+    idle: "still",
+    listening: "listening",
+    thinking: "thinking",
+    speaking: "speaking",
+  };
+  const stateColor: Record<SessionState, string> = {
+    disconnected: "text-faint",
+    connecting: "text-dim",
+    idle: "text-dim",
+    listening: "text-user",
+    thinking: "text-ryu",
+    speaking: "text-ryu",
+  };
+  const entryStyle: Record<LogEntry["who"], { bar: string; label: string; text: string }> = {
+    you: { bar: "border-user/50", label: "text-user", text: "text-fg" },
+    ryu: { bar: "border-ryu/50", label: "text-ryu", text: "text-fg" },
+    system: { bar: "border-danger/50", label: "text-danger", text: "text-danger" },
   };
 
   return (
-    <main className="flex min-h-screen flex-col items-center bg-zinc-950 p-6 text-zinc-100">
-      <div className="flex w-full max-w-2xl flex-1 flex-col gap-4">
-        <header className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold tracking-tight">RYU</h1>
-          <div className="flex items-center gap-3 text-sm">
-            {mode && <span className="rounded bg-emerald-900 px-2 py-1">{mode} mode</span>}
-            <span className="rounded bg-zinc-800 px-2 py-1">{stateLabel[state]}</span>
+    <main className="flex min-h-screen flex-col">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-6 pb-8 pt-6">
+        <header className="flex items-baseline justify-between border-b border-line pb-4">
+          <h1 className="font-display text-xl font-bold tracking-[0.35em] text-fg">RYU</h1>
+          <div className="flex items-baseline gap-5 font-display text-[11px] uppercase tracking-[0.25em]">
+            {mode && <span className="text-ryu">{mode}</span>}
+            <span className={stateColor[state]} aria-live="polite">
+              {stateLabel[state]}
+            </span>
+            <Link href="/memory" className="text-dim transition-colors hover:text-fg">
+              Memory
+            </Link>
           </div>
         </header>
 
         {countdown && (
-          <div className="flex items-center justify-between rounded-lg border border-amber-600 bg-amber-950 px-4 py-3">
-            <span>
-              Activating <b>{countdown.mode}</b> mode in {countdown.secondsLeft}s…
+          <div className="mt-4 flex items-center justify-between border border-ryu/40 bg-panel px-4 py-3">
+            <span className="text-sm">
+              <span className="font-display uppercase tracking-[0.2em] text-ryu">{countdown.mode}</span>
+              {" "}mode in {countdown.secondsLeft}s
             </span>
             <button
-              className="rounded bg-amber-700 px-3 py-1 hover:bg-amber-600"
+              className="font-display text-[11px] uppercase tracking-[0.2em] text-dim transition-colors hover:text-fg"
               onClick={() => wsRef.current?.send(JSON.stringify({ type: "cancel-mode-activation" }))}
             >
               Cancel
@@ -210,47 +238,65 @@ export default function Home() {
           </div>
         )}
 
-        <div className="flex-1 space-y-2 overflow-y-auto rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+        <div className="mt-4 flex-1 space-y-3 overflow-y-auto py-2">
           {log.length === 0 && (
-            <p className="text-zinc-500">Connect, then hold the button and speak.</p>
+            <p className="text-sm text-faint">
+              {disconnected
+                ? "He sleeps. Touch the core to wake him."
+                : "Hold the core and speak. Release, and he answers."}
+            </p>
           )}
           {log.map((entry, i) => (
-            <p
-              key={i}
-              className={entry.who === "you" ? "text-sky-300" : entry.who === "ryu" ? "text-zinc-100" : "text-red-400"}
-            >
-              <span className="mr-2 text-xs uppercase text-zinc-500">{entry.who}</span>
-              {entry.text}
-            </p>
+            <div key={i} className={`border-l-2 pl-3 ${entryStyle[entry.who].bar}`}>
+              <p className={`font-display text-[10px] uppercase tracking-[0.25em] ${entryStyle[entry.who].label}`}>
+                {entry.who}
+              </p>
+              <p className={`text-sm leading-relaxed ${entryStyle[entry.who].text}`}>{entry.text}</p>
+            </div>
           ))}
           <div ref={logEndRef} />
         </div>
 
-        <div className="flex items-center justify-center gap-4 pb-2">
-          {state === "disconnected" || state === "connecting" ? (
+        {/* The core: one element carries all session state through motion. */}
+        <div className="flex flex-col items-center gap-4 pb-2 pt-6">
+          <div className="relative">
+            {holding && (
+              <>
+                <span className="pointer-events-none absolute inset-0 rounded-full border border-user/60 animate-ripple" />
+                <span className="pointer-events-none absolute inset-0 rounded-full border border-user/40 animate-ripple [animation-delay:0.6s]" />
+              </>
+            )}
+            {state === "thinking" && (
+              <span className="core-arc pointer-events-none absolute -inset-2 rounded-full animate-arc" />
+            )}
             <button
-              className="rounded-full bg-sky-600 px-8 py-4 text-lg font-semibold hover:bg-sky-500 disabled:opacity-60"
+              className={`relative grid size-36 touch-none select-none place-items-center rounded-full border font-display text-[11px] uppercase tracking-[0.3em] transition-colors ${
+                disconnected
+                  ? "border-line bg-panel text-dim hover:border-faint hover:text-fg disabled:opacity-60"
+                  : holding
+                    ? "border-user bg-panel-2 text-user"
+                    : state === "speaking"
+                      ? "border-ryu/70 bg-panel-2 text-ryu animate-speak"
+                      : "border-ryu/40 bg-panel text-dim animate-breath hover:text-fg"
+              }`}
               disabled={state === "connecting"}
-              onClick={connect}
+              onClick={disconnected ? connect : undefined}
+              onPointerDown={disconnected ? undefined : startHold}
+              onPointerUp={disconnected ? undefined : endHold}
+              onPointerLeave={disconnected ? undefined : () => holding && endHold()}
             >
-              {state === "connecting" ? "Connecting…" : "Connect"}
+              {disconnected
+                ? state === "connecting" ? "waking" : "wake"
+                : holding ? "release" : "hold"}
             </button>
-          ) : (
-            <>
-              <button
-                className={`select-none rounded-full px-10 py-5 text-lg font-semibold transition-colors ${
-                  holding ? "bg-red-600" : "bg-emerald-600 hover:bg-emerald-500"
-                }`}
-                onPointerDown={startHold}
-                onPointerUp={endHold}
-                onPointerLeave={() => holding && endHold()}
-              >
-                {holding ? "Release to send" : "Hold to talk"}
-              </button>
-              <button className="rounded-full bg-zinc-700 px-5 py-3 hover:bg-zinc-600" onClick={disconnect}>
-                End
-              </button>
-            </>
+          </div>
+          {!disconnected && (
+            <button
+              className="font-display text-[11px] uppercase tracking-[0.25em] text-faint transition-colors hover:text-danger"
+              onClick={disconnect}
+            >
+              Let him rest
+            </button>
           )}
         </div>
       </div>

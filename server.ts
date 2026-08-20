@@ -39,8 +39,9 @@ async function main() {
     };
 
     let session: SessionOrchestrator;
+    let finalize: () => Promise<void>;
     try {
-      session = createSession(send);
+      ({ session, finalize } = createSession(send));
       await session.start();
     } catch (error) {
       send({ type: "error", message: error instanceof Error ? error.message : String(error) });
@@ -76,7 +77,10 @@ async function main() {
       }
     });
 
-    socket.on("close", () => void session.stop());
+    // Session over: stop speech, then run the STM→LTM evaluation pass.
+    socket.on("close", () => {
+      void session.stop().finally(() => void finalize());
+    });
   });
 
   server.listen(port, () => {
