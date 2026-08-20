@@ -40,26 +40,9 @@
 
 body {
   color: var(--text);
-  background-color: var(--ink);
-  /* The cave wall, top layer to bottom: the amber ember RYU basks in, a
-     vignette pulling the edges into rock-dark, ink shadows that wear the
-     drawing away in places, pools of ancient dragon blues, and the wave
-     wall — a single Hokusai-energy scene drawn in public/wave-wall.svg.
-     Contrast carries the effect: bright azure where light hits, true black
-     hollows where it doesn't. Fixed so content scrolls over a still wall. */
-  background-image:
-    radial-gradient(ellipse 70% 45% at 50% 108%, rgba(255, 180, 92, 0.13), transparent),
-    radial-gradient(140% 110% at 50% 38%, transparent 55%, rgba(2, 4, 9, 0.62) 100%),
-    radial-gradient(900px 700px at 72% 88%, rgba(4, 6, 12, 0.78), transparent 68%),
-    radial-gradient(1000px 800px at 6% 60%, rgba(4, 6, 12, 0.72), transparent 65%),
-    radial-gradient(700px 480px at 18% 10%, rgba(46, 96, 158, 0.52), transparent 68%),
-    radial-gradient(950px 620px at 55% 46%, rgba(26, 60, 106, 0.38), transparent 70%),
-    radial-gradient(1300px 820px at 90% 26%, rgba(10, 28, 54, 0.60), transparent 72%),
-    url("/wave-wall.svg");
-  /* One non-tiling scene, not a motif: the great wave sweeps the whole wall. */
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
+  /* Fallback ground only — the cave wall (Hokusai print + tint + vignette)
+     is layered as a fixed backdrop in layout.tsx. */
+  background: var(--ink);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
 
