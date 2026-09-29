@@ -99,6 +99,12 @@ export async function wake() {
   if (v === "dormant" || v === "off" || v === "error") await connectVoice("wake");
 }
 
+/** Voice off on request (orb tap, button, or "go offline"). Tap the core to wake. */
+export async function sleepVoice() {
+  await voice.disconnect();
+  S().set({ voice: "off", captions: [] });
+}
+
 export async function toggleMute() {
   const v = S().voice;
   if (v === "muted") await voice.setMuted(false);
@@ -455,6 +461,11 @@ export const rpcHandlers: RpcHandlers = {
   [RPC.goHome]: async () => {
     goHome();
     return "Done.";
+  },
+  [RPC.sleep]: async () => {
+    // Let Ryu say its sign-off first, like start_meeting.
+    void voice.waitUntilQuiet().then(sleepVoice);
+    return "Going offline now. Say one short sign-off.";
   },
 };
 

@@ -27,6 +27,7 @@ WHAT YOU CAN DO (only these; if asked for anything else, say in one short line t
 - rename_speaker: when the user tells you who a speaker is ("speaker two is Arjun", "the first speaker is me").
 - go_home: close whatever is open.
 - get_app_state: check what meetings and notes exist before answering questions about them.
+- go_offline: when the user says goodbye, "go offline", "stop listening", "that's all" or similar. Call it, then say one short sign-off such as "Going offline." The app closes the conversation.
 
 CONTEXT
 - Only talk about meetings and notes that get_app_state or read_note returned. If none exist, say so plainly.
@@ -41,6 +42,14 @@ async function rpc(ctx: JobContext, identity: string, method: string, payload: u
   } catch (e) {
     return `The app could not do that: ${e instanceof Error ? e.message : String(e)}`;
   }
+}
+
+/** Agent error events differ in shape; pull out a human-readable message. */
+function describe(e: object): string {
+  const inner = (e as { error?: unknown }).error;
+  if (inner instanceof Error) return inner.message;
+  if (e instanceof Error) return e.message;
+  return (e as { type?: string }).type ?? "unknown error";
 }
 
 export default defineAgent({
@@ -91,6 +100,11 @@ export default defineAgent({
         parameters: z.object({}),
         execute: async () => call(RPC.goHome),
       }),
+      go_offline: llm.tool({
+        description: "Turn Ryu's voice off. The app closes this conversation once you finish your sign-off.",
+        parameters: z.object({}),
+        execute: async () => call(RPC.sleep),
+      }),
       get_app_state: llm.tool({
         description: "Get the current screen and the latest meeting's summary counts.",
         parameters: z.object({}),
@@ -121,9 +135,21 @@ export default defineAgent({
       }),
     });
 
-    // If the session dies (bad key, quota, network), leave the room so the
-    // app sees the agent go and shows a real error instead of a silent ghost.
-    session.on(voice.AgentSessionEventTypes.Close, () => ctx.shutdown("session closed"));
+    session.on(voice.AgentSessionEventTypes.Error, (ev) => {
+      const e = ev.error;
+      console.error(`[ryu] ${e.type}${"recoverable" in e ? (e.recoverable ? " (recoverable)" : " (fatal)") : ""}: ${describe(e)}`);
+    });
+    // If the session dies (bad key, quota, network, model limit), publish the
+    // real cause as an attribute before leaving, so the app shows it instead
+    // of a guess, then leave so the app doesn't talk to a silent ghost.
+    session.on(voice.AgentSessionEventTypes.Close, (ev) => {
+      const why = ev.error ? describe(ev.error) : `session closed (${ev.reason})`;
+      console.error(`[ryu] voice session closed: ${why}`);
+      void ctx.room.localParticipant
+        ?.setAttributes({ "ryu.close_reason": why.slice(0, 300) })
+        .catch(() => {})
+        .finally(() => ctx.shutdown(why));
+    });
 
     await session.start({ agent, room: ctx.room });
 

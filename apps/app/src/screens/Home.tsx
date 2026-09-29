@@ -3,7 +3,7 @@ import { formatClock } from "@ryu/core";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Captions } from "../ui/Chrome";
 import Animated from "react-native-reanimated";
-import { openMeeting, processMeeting, startMeeting, toggleMute, wake } from "../lib/controller";
+import { openMeeting, processMeeting, sleepVoice, startMeeting, toggleMute, wake } from "../lib/controller";
 import { demoRun, demoStartFromButton } from "../lib/demo";
 import { useRyu, type VoiceStatus } from "../state/store";
 import { C, F, textGlow, web } from "../theme";
@@ -34,7 +34,9 @@ export function Home({ compact, width, height }: { compact: boolean; width: numb
   const demo = useRyu((s) => s.demo);
   const meetings = useRyu((s) => s.meetings);
   const size = Math.round(Math.min(compact ? width * 0.78 : 440, height * (compact ? 0.36 : 0.5)));
-  const canWake = voice === "dormant" || voice === "off" || voice === "error";
+  const hasVoice = useRyu((s) => !!s.providers?.voice);
+  const canWake = hasVoice && (voice === "dormant" || voice === "off" || voice === "error");
+  const canSleep = voice === "listening" || voice === "muted" || voice === "speaking" || voice === "thinking" || voice === "connecting";
 
   const hint =
     voice === "unavailable"
@@ -43,12 +45,19 @@ export function Home({ compact, width, height }: { compact: boolean; width: numb
         ? "Asleep after a quiet spell. Tap the core to wake Ryu."
         : voice === "error"
           ? voiceError ?? "The voice link failed. Tap the core to retry."
-          : "Say “Start the meeting with Priya and Arjun”";
+          : voice === "off"
+            ? "Voice is off. Tap the core to wake Ryu."
+            : "Say “Start the meeting with Priya and Arjun”";
 
   const body = (
     <>
       <View style={compact ? styles.centerCompact : styles.center}>
-        <Pressable disabled={!canWake} onPress={() => void wake()} style={web({ cursor: canWake ? "pointer" : "default" })} accessibilityLabel="Ryu core">
+        <Pressable
+          disabled={!canWake && !canSleep}
+          onPress={() => void (canWake ? wake() : sleepVoice())}
+          style={web({ cursor: canWake || canSleep ? "pointer" : "default" })}
+          accessibilityLabel={canSleep ? "Turn Ryu's voice off" : "Wake Ryu"}
+        >
           <Core size={size} mode={coreModeOf(voice)} />
         </Pressable>
         <View style={styles.headline}>
@@ -66,9 +75,11 @@ export function Home({ compact, width, height }: { compact: boolean; width: numb
           {voice === "listening" || voice === "muted" ? (
             <SystemButton label={voice === "muted" ? "Unmute" : "Mute"} size="md" tone={voice === "muted" ? "danger" : "system"} onPress={() => void toggleMute()} />
           ) : null}
+          {canSleep ? <SystemButton label="Voice off" size="md" onPress={() => void sleepVoice()} /> : null}
+          {canWake ? <SystemButton label="Wake Ryu" size="md" onPress={() => void wake()} /> : null}
           {demo ? <SystemButton testID="demo-voice" label="Demo · voice" size="md" onPress={() => void demoRun()} hint="simulates the spoken command" /> : null}
         </View>
-        {compact ? <Captions inline /> : null}
+        <Captions inline />
       </View>
       <Records meetings={meetings} compact={compact} />
     </>

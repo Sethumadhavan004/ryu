@@ -65,7 +65,7 @@ export default function App() {
         {phase === "processing" && <Processing compact={compact} />}
         {phase === "notes" && <Notes compact={compact} />}
       </Animated.View>
-      {!compact && (phase === "home" || (phase === "notes" && !focus)) ? <Captions /> : null}
+      {!compact && phase === "notes" && !focus ? <Captions /> : null}
       <Notices compact={compact} />
     </View>
   );

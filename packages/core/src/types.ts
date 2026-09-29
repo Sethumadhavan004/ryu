@@ -202,6 +202,7 @@ export const RPC = {
   readNote: "ryu.readNote",
   renameSpeaker: "ryu.renameSpeaker",
   goHome: "ryu.goHome",
+  sleep: "ryu.sleep",
 } as const;
 
 export interface AppStateSummary {

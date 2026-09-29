@@ -73,7 +73,10 @@ class VoiceLink {
     });
     room.on(RoomEvent.ParticipantDisconnected, (p) => {
       // An agent that leaves on its own has failed (bad key, quota, crash).
-      if (p.isAgent && !this.closing) void this.fail("Ryu's voice agent disconnected. Check the agent terminal — usually an invalid GOOGLE_API_KEY or quota.");
+      // The agent publishes its real close reason as an attribute just before leaving.
+      const why = p.attributes?.["ryu.close_reason"];
+      if (p.isAgent && !this.closing)
+        void this.fail(why ? `Ryu's voice session ended: ${why}` : "Ryu's voice agent disconnected without a reason. Check the [agent] lines in the terminal.");
     });
     room.on(RoomEvent.TrackSubscribed, (track: RemoteTrack) => this.onTrack(track));
     room.on(RoomEvent.Disconnected, () => {
