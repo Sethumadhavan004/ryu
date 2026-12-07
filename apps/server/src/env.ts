@@ -23,8 +23,8 @@ export const env = {
   agentName: get("RYU_AGENT_NAME") ?? "ryu",
 
   /** Text brain: ledger, verify, notes. Alias tracks Google's current Flash. */
-  llmModel: get("RYU_LLM_MODEL") ?? "gemini-flash-latest",
-  llmLiteModel: get("RYU_LLM_LITE_MODEL") ?? "gemini-flash-lite-latest",
+  llmModel: get("RYU_LLM_MODEL") ?? "gemini-3.5-flash-lite",
+  llmLiteModel: get("RYU_LLM_LITE_MODEL") ?? "gemini-3.5-flash-lite",
   /** Realtime voice layer (Converse mode). */
   liveModel: get("RYU_LIVE_MODEL") ?? "gemini-3.8-live",
   liveVoice: get("RYU_LIVE_VOICE") ?? "Charon",
